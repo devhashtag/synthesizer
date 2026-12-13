@@ -19,7 +19,7 @@ Graph.points = nil
 Graph.min_gap = 50
 Graph.max_gap = 200  -- TODO write warning if difference between min_gap and max_gap is too small
 Graph.zoom_factor = 0.05
-Graph.max_points = 25000 -- How many points can be shown at once
+Graph.max_points = 100 -- How many points can be shown at once
 Graph.oscillator = nil
 
 Graph.nth_line = 2
