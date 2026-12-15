@@ -23,7 +23,6 @@ function WindowManager:get_focussed_window()
 end
 
 function WindowManager:update(dt)
-    print(love.timer.getFPS())
     for window in self.windows:iter() do
         window:update()
     end
@@ -118,9 +117,9 @@ function WindowManager:keypressed(key)
     end
 end
 
-function WindowManager:resize()
-    self.width = love.graphics.getWidth()
-    self.height = love.graphics.getHeight()
+function WindowManager:resize(w, h)
+    self.width = w
+    self.height = h
 end
 
 return WindowManager
