@@ -1,19 +1,18 @@
 local Object = require('oop.object')
 
-Text = Object:new()
-Text.x = 0
-Text.y = 0
-Text.text = ''
-Text.font = love.graphics.getFont()
-Text.width = nil
-Text.padding = 5
+local font = love.graphics.newFont(10)
+local Text = Object:new()
 
 function Text:draw()
-    local height = self.font:getHeight()
-    local width = self.font:getWidth(self.text)
+    self.width = nil
+    self.padding = 1
+    local height = font:getHeight()
+    local width = font:getWidth(self.text)
 
+    love.graphics.setColor(1,0,0,1)
     love.graphics.rectangle('line', self.x, self.y, width + 2 * self.padding, height + 2 * self.padding)
-    love.graphics.draw(love.graphics.newText(self.font, self.text),
+    love.graphics.setColor(1,0,0,1)
+    love.graphics.draw(love.graphics.newText(font, self.text),
                        self.x + self.padding,
                        self.y + self.padding)
 end

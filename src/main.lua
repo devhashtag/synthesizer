@@ -19,22 +19,6 @@ local main = { }
 -- List of all tables that will be notified of events
 local event_listeners = { main, KeyboardSynth, WindowManager }
 
-
--- Function that calls every table in event_listeners on every event
---[[
-setmetatable(love, {__index = function(_, k)
-    return function(...)
-        local arg = {...}
-
-        for _, tab in ipairs(event_listeners) do
-            if type(tab[k]) == 'function' then
-                tab[k](tab, unpack(arg))
-            end
-        end
-    end
-end})
---]]
-
 local function demo_osc() 
     local graph = require('audio.graph')
     local audio_manager = require('audio.manager')
@@ -60,7 +44,6 @@ local function demo_osc()
     graph:add_connection(freq, sin, 'frequency')
     graph:add_connection(sample_rate, sin, 'sample_rate')
     graph:set_output(sin)
-    
     graph_ui:use_graph(graph)
 end
 
@@ -75,21 +58,29 @@ function love.load()
     -- Set size of the window manager
     window_manager.width = WIDTH
     window_manager.height = HEIGHT
+
+    graph_ui:load()
 end
 
 function love.update(dt)
-    --audio_manager:update(dt)
+    audio_manager:update(dt)
 end
 
+local font = love.graphics.newFont(20)
+
 function love.draw()
-    -- window_manager:draw()
     graph_ui:draw()
+end
+
+function love.textinput(t)
+    graph_ui:textinput(t)
 end
 
 function love.keypressed(key, scancode, isrepeat)
     if key == 'q' then
         love.event.quit()
     end
+    graph_ui:keypressed(key, scancode, isrepeat)
 end
 
 function love.mousepressed(x, y, button, istouch, presses)
@@ -102,8 +93,4 @@ end
 
 function love.mousemoved(x, y, dx, dy, istouch)
     graph_ui:mousemoved(x, y, dx, dy, istouch)
-end
-
-function love.resize(w, h)
-    window_manager:resize(w, h)
 end

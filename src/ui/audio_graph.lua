@@ -1,8 +1,11 @@
+local cmd_line = require('ui.cmdline')
+local Constant = require('components.constant')
+local Sine = require('components.sine')
+
 local constants = {
     border_width = 1,
     bar_height = 10
 }
-
 
 local M = {
     positions = {},
@@ -13,6 +16,68 @@ local M = {
     connection_visibility = nil,
     connection_mode = 'focus'
 }
+
+function M:create_environment()
+    local env = {print=print}
+
+    function env.add_sine(freq)
+        freq = freq or 440
+
+        local sin = Sine:new()
+        local f = Constant:new()
+        local sample_rate = Constant:new()
+
+        sin:create()
+        f:create()
+        sample_rate:create()
+
+        f.value = freq
+        sample_rate.value = 44100
+
+        self.graph:add_component(sin)
+        self.graph:add_component(f)
+        self.graph:add_component(sample_rate)
+        self.graph:add_connection(f, sin, 'frequency')
+        self.graph:add_connection(sample_rate, sin, 'sample_rate')
+
+        for _, comp in  ipairs({f, sample_rate, sin}) do
+            self.positions[comp] = {x=0, y=0}
+            self.sizes[comp] = {w=50, h=50}
+        end
+    end
+
+    function env.set_output()
+        if self.focus == nil then
+            return
+        end
+
+        self.graph:set_output(self.focus)
+    end
+
+    return env
+end
+
+
+function M:on_command(command) 
+    local ok, err = load(command, 'command', 't', self:create_environment()) 
+    if ok == nil then
+        print('Error occurred during command loading: ' .. err)
+        return
+    end
+    
+    local ok, err = pcall(ok)
+
+    if ok then
+        print('Command executed without errors')
+    else
+        print('Error during command execution: ' .. err)
+    end
+end
+
+function M:load()
+    cmd_line:load()
+    cmd_line.command_entered = function(cmd) M:on_command(cmd) end
+end
 
 function M:use_graph(graph)
     self.graph = graph
@@ -54,25 +119,31 @@ function M:draw_component(comp)
                                     self.sizes[comp].h)
     
     -- draw inner window
-    --love.graphics.translate(comp_x, comp_y)
+    love.graphics.translate(comp_x, comp_y)
 
-    
+    comp:draw(self.sizes[comp].w, self.sizes[comp].h) 
 
-    --love.graphics.translate(-comp_x, -comp_y)
+    love.graphics.translate(-comp_x, -comp_y)
 end
 
 function M:draw()
+    -- Draw connections
     self:draw_connections()
 
+    -- Draw compnents
     for comp, _ in pairs(self.graph.components) do
         if comp ~= self.focus then
             self:draw_component(comp)
         end
     end
     
+    -- Draw focus
     if self.focus then
         self:draw_component(self.focus)
     end
+    
+    -- Draw commandline
+    cmd_line:draw()
 end
 
 -- Draws the connections between the components
@@ -97,7 +168,6 @@ function M:draw_connections()
 
     love.graphics.setColor(1,1,1,1)
     for _, conn in ipairs(self.graph.connections) do
-        print('hello')
         -- If the connection has a source or target in the to_draw table
         if to_draw[conn[1]] or to_draw[conn[2]] then
             local pos_a = self.positions[conn[1]]
@@ -118,6 +188,8 @@ end
 -- Returns the top-most component that contains x, y,
 -- or nil if no such component exists
 function M:intersect_component(x, y)
+    local intersect = nil
+
     for comp, _ in pairs(self.graph.components) do
 
         if x < self.positions[comp].x or y < self.positions[comp].y then
@@ -127,10 +199,34 @@ function M:intersect_component(x, y)
 
         if x <= (self.positions[comp].x + self.sizes[comp].w + 2*constants.border_width) and
            y <= (self.positions[comp].y + self.sizes[comp].h + 2*constants.border_width + constants.bar_height) then
-            return comp
+            intersect = comp
         end
 
         ::continue::
+    end
+
+    return intersect
+end
+
+function M:textinput(t)
+    cmd_line:textinput(t)
+end
+
+function M:keypressed(key, scancode, isrepeat)
+    if cmd_line:keypressed(key, scancode, isrepeat) then
+        return
+    end
+
+    if key == 'm' then
+        local step = {
+            focus= "all",
+            all="none",
+            none="focus"
+        }
+
+        self.connection_mode = step[self.connection_mode]
+
+        return true
     end
 end
 

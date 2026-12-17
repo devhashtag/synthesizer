@@ -11,6 +11,8 @@ function mt:new()
     return o
 end
 
+function mt:draw(width, height) end
+
 -- Create a new component
 local function component() 
     local o = {}
@@ -18,5 +20,6 @@ local function component()
     setmetatable(o, mt)
     return o
 end
+
 
 return component

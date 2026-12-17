@@ -21,4 +21,11 @@ function sine:sample(inputs)
     return sample
 end
 
+function sine:draw(width, height)
+    local r = 10
+    love.graphics.setColor(0,0,1,1)
+    love.graphics.arc('line', 'open', width/2-r, height/2, r, math.pi, 2*math.pi)
+    love.graphics.arc('line', 'open', width/2+r, height/2, r, 0, math.pi)
+end
+
 return sine
