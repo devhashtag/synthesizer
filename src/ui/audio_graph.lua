@@ -1,6 +1,8 @@
 local cmd_line = require('ui.cmdline')
 local Constant = require('components.constant')
 local Sine = require('components.sine')
+local Square = require('components.square')
+local Triangle = require('components.triangle')
 
 local constants = {
     border_width = 1,
@@ -41,6 +43,58 @@ function M:create_environment()
         self.graph:add_connection(sample_rate, sin, 'sample_rate')
 
         for _, comp in  ipairs({f, sample_rate, sin}) do
+            self.positions[comp] = {x=0, y=0}
+            self.sizes[comp] = {w=50, h=50}
+        end
+    end
+
+    function env.add_square(freq)
+        freq = freq or 440
+
+        local sq = Square:new()
+        local f = Constant:new()
+        local sample_rate = Constant:new()
+
+        sq:create()
+        f:create()
+        sample_rate:create()
+
+        f.value = freq
+        sample_rate.value = 44100
+
+        self.graph:add_component(sq)
+        self.graph:add_component(f)
+        self.graph:add_component(sample_rate)
+        self.graph:add_connection(f, sq, 'frequency')
+        self.graph:add_connection(sample_rate, sq, 'sample_rate')
+
+        for _, comp in  ipairs({f, sample_rate, sq}) do
+            self.positions[comp] = {x=0, y=0}
+            self.sizes[comp] = {w=50, h=50}
+        end
+    end
+
+    function env.add_triangle(freq)
+        freq = freq or 440
+
+        local tr = Triangle:new()
+        local f = Constant:new()
+        local sample_rate = Constant:new()
+
+        tr:create()
+        f:create()
+        sample_rate:create()
+
+        f.value = freq
+        sample_rate.value = 44100
+
+        self.graph:add_component(tr)
+        self.graph:add_component(f)
+        self.graph:add_component(sample_rate)
+        self.graph:add_connection(f, tr, 'frequency')
+        self.graph:add_connection(sample_rate, tr, 'sample_rate')
+
+        for _, comp in  ipairs({f, sample_rate, tr}) do
             self.positions[comp] = {x=0, y=0}
             self.sizes[comp] = {w=50, h=50}
         end
@@ -214,7 +268,7 @@ end
 
 function M:keypressed(key, scancode, isrepeat)
     if cmd_line:keypressed(key, scancode, isrepeat) then
-        return
+        return true
     end
 
     if key == 'm' then

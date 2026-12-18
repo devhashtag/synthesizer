@@ -77,10 +77,15 @@ function love.textinput(t)
 end
 
 function love.keypressed(key, scancode, isrepeat)
+    local used = graph_ui:keypressed(key, scancode, isrepeat)
+
+    if used then
+        return
+    end
+
     if key == 'q' then
         love.event.quit()
     end
-    graph_ui:keypressed(key, scancode, isrepeat)
 end
 
 function love.mousepressed(x, y, button, istouch, presses)
